@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: employee-deployment
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: employee
+
+  template:
+    metadata:
+      labels:
+        app: employee
+
+    spec:
+      containers:
+
+      - name: employee-container
+        image: employee-config-app:v1
+        imagePullPolicy: Never
+
+        ports:
+        - containerPort: 5000
+
+        env:
+
+        - name: APP_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: employee-configmap
+              key: APP_NAME
+
+        - name: COMPANY
+          valueFrom:
+            configMapKeyRef:
+              name: employee-configmap
+              key: COMPANY
+
+        - name: ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: employee-configmap
+              key: ENVIRONMENT
+
+        - name: VERSION
+          valueFrom:
+            configMapKeyRef:
+              name: employee-configmap
+              key: VERSION
+
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: employee-secret
+              key: DB_USERNAME
+
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: employee-secret
+              key: DB_PASSWORD
